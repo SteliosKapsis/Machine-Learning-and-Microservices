@@ -1,0 +1,20 @@
+{
+  "logreg": {
+    "accuracy": 0.9122807017543859
+  },
+  "decisiontree": {
+    "accuracy": 0.8859649122807017
+  },
+  "randomforest": {
+    "accuracy": 0.9122807017543859
+  },
+  "knn": {
+    "accuracy": 0.8859649122807017
+  },
+  "naivebayes": {
+    "accuracy": 0.868421052631579
+  },
+  "svm": {
+    "accuracy": 0.9122807017543859
+  }
+}

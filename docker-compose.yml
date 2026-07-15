@@ -1,0 +1,66 @@
+# Final docker-compose.yml (no 'version', no 'depends_on')
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"   # AMQP
+      - "15672:15672" # Web UI → http://localhost:15672 (guest/guest)
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  preprocessor:
+    build: ./services/preprocessor
+    environment:
+      DATA_DIR: /data
+      MODELS_DIR: /models
+      TARGET_COLUMN: ${TARGET_COLUMN:-diagnosis}
+    volumes:
+      - ./shared/data:/data
+      - ./shared/models:/models
+    ports:
+      - "8001:8001"
+    restart: unless-stopped
+
+  trainer:
+    build: ./services/trainer
+    environment:
+      DATA_DIR: /data
+      MODELS_DIR: /models
+      TARGET_COLUMN: ${TARGET_COLUMN:-diagnosis}
+      TEST_SIZE: ${TEST_SIZE:-0.2}
+      RANDOM_STATE: ${RANDOM_STATE:-42}
+      EPOCHS: ${EPOCHS:-25}
+      BATCH_SIZE: ${BATCH_SIZE:-32}
+      VALIDATION_SPLIT: ${VALIDATION_SPLIT:-0.15}
+    volumes:
+      - ./shared/data:/data
+      - ./shared/models:/models
+    # One-shot training: run when you need to refresh artifacts
+    command: bash -lc "python -u app/train_classic.py && python -u app/train_deep.py"
+
+  api:
+    build: ./services/api
+    environment:
+      MODELS_DIR: /models
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_QUEUE: ${RABBITMQ_QUEUE:-ml_results}
+    volumes:
+      - ./shared/models:/models:ro
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  worker:
+    build: ./services/worker
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_QUEUE: ${RABBITMQ_QUEUE:-ml_results}
+      OUTPUT_JSONL: /data/predictions.jsonl
+    volumes:
+      - ./shared/data:/data
+    restart: unless-stopped

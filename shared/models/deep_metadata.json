@@ -1,0 +1,22 @@
+{
+  "n_features": 12,
+  "feature_order": [
+    "radius_mean",
+    "texture_mean",
+    "smoothness_mean",
+    "compactness_mean",
+    "symmetry_mean",
+    "fractal_dimension_mean",
+    "radius_se",
+    "texture_se",
+    "smoothness_se",
+    "compactness_se",
+    "symmetry_se",
+    "fractal_dimension_se"
+  ],
+  "target": "diagnosis",
+  "epochs": 25,
+  "batch_size": 32,
+  "validation_split": 0.15,
+  "random_state": 42
+}
